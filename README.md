@@ -4,6 +4,30 @@ Evidence intelligence with exact quotation verification and explicit source revi
 
 An independent experimental CodeCounsel engineering tool written in [Blood](https://github.com/anomalyco/blood). No LLM, external API, database or network connection is required for analysis.
 
+
+## v0.3.0 workflow
+
+Native custody structure and linkage validation; optional local SHA-256 manifest construction and verification via Python hashlib (not Blood's unaudited crypto). Verify artifact and event bytes; compare with independently retained head via `--expected-head`. `python scripts/custody.py --help`. Includes a Python chronology reference implementation for equivalent-output comparative benchmarking.
+
+```sh
+blood build -o bloodevidence
+./bloodevidence pro examples/pro.json
+python3 scripts/local_ui.py ./bloodevidence
+```
+
+The browser UI binds only to 127.0.0.1, defaults to port 8765, and keeps the exact JSON text including 64-bit integers. It is intentionally a local review interface, not a hosted multi-tenant service. The native MCP server also exposes `pro`; existing `analyze` and `advanced` remain compatible.
+
+### WebAssembly (WASI)
+
+```sh
+blood build bloodevidence.wasm.main --target wasm32-wasip1 -o bloodevidence.wasm
+node --no-warnings scripts/wasi_run.mjs bloodevidence.wasm < examples/pro.json
+```
+
+The stdio-only WASI entry executes the same pure `pro` logic; external file and network adapters remain native/local. Requires a matching wasm-ld and Node.js with WASI support. It is not a browser-native WebAssembly UI.
+
+**Limits:** Hashes do not prove source authenticity, actor identity, time or an untampered history without an external trusted anchor. Same-name file versions must be retained separately. No digital signatures/notarization.
+
 ## Implemented in v0.1.0
 - Evidence-to-claim links
 - Byte-accurate quotation locator
@@ -14,7 +38,7 @@ An independent experimental CodeCounsel engineering tool written in [Blood](http
 
 Evidence-linked chronology, exact quotation verification, byte locations, potential date conflicts and unsupported event screening.
 
-Every tool now provides local MCP stdio transport using upstream Blood MCP packages, with two available tools: `analyze` and `advanced`.
+The local MCP stdio transport uses upstream Blood MCP packages. The original workflows are `analyze` and `advanced`; v0.3 adds `pro`.
 
 Supply source text/revision and events with explicit dated claims. The output is sorted by supplied ISO dates.
 
@@ -31,7 +55,7 @@ MCP client configuration (set the path to your built binary):
 {"mcpServers": {"bloodevidence": {"command": "/absolute/path/bloodevidence", "args": ["mcp"]}}}
 ```
 
-Both MCP tools accept one `payload` field containing a JSON-encoded domain input. The resulting text is JSON. See `examples/input.json` and `examples/advanced.json`; use the matching golden reports to verify output.
+MCP tools accept one `payload` field containing a JSON-encoded domain input. The resulting text is JSON. See `examples/input.json` and `examples/advanced.json`; use the matching golden reports to verify output.
 
 **Scope:** A located quotation is not proof of a claimed event or date. Date conflicts are candidates based on explicit subject labels. Original-file cryptographic provenance, fact inference and court disclosure completeness remain unverified.
 

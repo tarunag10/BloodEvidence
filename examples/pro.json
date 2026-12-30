@@ -1,0 +1,14 @@
+{
+  "events": [
+    {
+      "sequence": 1,
+      "artifact": "synthetic.txt",
+      "action": "collect",
+      "actor": "reviewer",
+      "timestamp": "2026-01-01",
+      "artifact_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "previous_sha256": "",
+      "event_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+    }
+  ]
+}

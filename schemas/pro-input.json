@@ -1,0 +1,55 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "BloodEvidence pro input",
+  "description": "Structural example schema; engine performs domain validation and limits.",
+  "type": "object",
+  "properties": {
+    "events": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "sequence": {
+            "type": "integer"
+          },
+          "artifact": {
+            "type": "string"
+          },
+          "action": {
+            "type": "string"
+          },
+          "actor": {
+            "type": "string"
+          },
+          "timestamp": {
+            "type": "string"
+          },
+          "artifact_sha256": {
+            "type": "string"
+          },
+          "previous_sha256": {
+            "type": "string"
+          },
+          "event_sha256": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "sequence",
+          "artifact",
+          "action",
+          "actor",
+          "timestamp",
+          "artifact_sha256",
+          "previous_sha256",
+          "event_sha256"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "events"
+  ],
+  "additionalProperties": false
+}

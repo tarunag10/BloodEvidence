@@ -23,3 +23,9 @@ The initial algorithms favour simple auditable comparisons. Pairwise scans and r
 - `package.lock`: release-pinned Blood library sources.
 
 A located quotation is not proof of a claimed event or date. Date conflicts are candidates based on explicit subject labels. Original-file cryptographic provenance, fact inference and court disclosure completeness remain unverified.
+
+## v0.3 architecture
+
+Native custody structure and linkage validation; optional local SHA-256 manifest construction and verification via Python hashlib (not Blood's unaudited crypto). Verify artifact and event bytes; compare with independently retained head via `--expected-head`. `python scripts/custody.py --help`. Includes a Python chronology reference implementation for equivalent-output comparative benchmarking.
+
+Hashes do not prove source authenticity, actor identity, time or an untampered history without an external trusted anchor. Same-name file versions must be retained separately. No digital signatures/notarization.

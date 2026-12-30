@@ -1,0 +1,54 @@
+namespace bloodevidence
+@derive(std.Json)
+pub struct CustodyEvent {
+    pub sequence: u64
+    pub artifact: str
+    pub action: str
+    pub actor: str
+    pub timestamp: str
+    pub artifact_sha256: str
+    pub previous_sha256: str
+    pub event_sha256: str
+}
+@derive(std.Json)
+pub struct ProInput {
+    pub events: Vec<CustodyEvent>
+}
+@derive(std.Json)
+pub struct ProReport {
+    pub schema_version: u64
+    pub status: str
+    pub problems: Vec<str>
+    pub head: str
+}
+pub fn hex_digest(text: str) -> bool {
+    if text.len() != 64 { return false }
+    for i in 0..text.len() {
+        let b = text.byte(i)
+        if !((b >= 48 && b <= 57) || (b >= 97 && b <= 102)) { return false }
+    }
+    true
+}
+pub fn pro(input: ProInput) -> ProReport {
+    let problems: Vec<str> = []
+    let head = ""
+    if input.events.is_empty() || input.events.len() > 2048 { problems.push("event_limit")
+        return ProReport { schema_version: 1, status: "invalid", problems, head } }
+    for i in 0..input.events.len() {
+        let e = input.events[i]
+        if e.sequence != i+1 || e.artifact.trim().is_empty() || e.actor.trim().is_empty() || e.action.trim().is_empty() || !(try std.time.parse_date(e.timestamp)).is_ok() || !hex_digest(e.artifact_sha256) || !hex_digest(e.event_sha256) {
+            problems.push("invalid_event_${i+1}")
+        }
+        if e.previous_sha256 != head { problems.push("broken_link_${i+1}") }
+        if i > 0 && e.timestamp < input.events[i-1].timestamp { problems.push("nonmonotonic_date_${i+1}") }
+        for j in 0..i { if e.event_sha256 == input.events[j].event_sha256 { problems.push("duplicate_event_${i+1}") } }
+        head = e.event_sha256.clone()
+    }
+    ProReport { schema_version: 1, status: if problems.is_empty() { "structurally_linked_hashes_unverified" } else { "invalid" }, problems, head }
+}
+pub fn run_pro(text: str) -> str fails { std.json.Bad } { std.json.encode(pro(std.json.decode<ProInput>(text)?)) }
+test "bad custody chain is blocked" {
+    let r = pro(ProInput { events: [CustodyEvent { sequence: 2, artifact: "a", action: "collect", actor: "b", timestamp: "2026-01-01", artifact_sha256: "invalid", previous_sha256: "broken", event_sha256: "bad" }] })
+    assert r.status == "invalid"
+    assert r.problems.len() >= 2
+}
