@@ -1,0 +1,38 @@
+{
+  "sources": [
+    {
+      "id": "signed-note",
+      "revision": "v1",
+      "text": "Signed on 12 May 2026."
+    },
+    {
+      "id": "second-note",
+      "revision": "v1",
+      "text": "Signed on 13 May 2026."
+    }
+  ],
+  "events": [
+    {
+      "id": "e2",
+      "date": "2026-05-13",
+      "subject": "signature",
+      "claim": {
+        "id": "c2",
+        "source_id": "second-note",
+        "revision": "v1",
+        "quote": "Signed on 13 May 2026."
+      }
+    },
+    {
+      "id": "e1",
+      "date": "2026-05-12",
+      "subject": "signature",
+      "claim": {
+        "id": "c1",
+        "source_id": "signed-note",
+        "revision": "v1",
+        "quote": "Signed on 12 May 2026."
+      }
+    }
+  ]
+}

@@ -15,3 +15,11 @@ The initial algorithms favour simple auditable comparisons. Pairwise scans and r
 - Chronology and factual conflict review
 - Exhibit and disclosure inventories
 - Signed evidence manifests
+
+## v0.2 API
+
+- `advanced`: Evidence-linked chronology, exact quotation verification, byte locations, potential date conflicts and unsupported event screening.
+- `mcp`: local stdio; no network server, no tool-side file access, no credentials.
+- `package.lock`: release-pinned Blood library sources.
+
+A located quotation is not proof of a claimed event or date. Date conflicts are candidates based on explicit subject labels. Original-file cryptographic provenance, fact inference and court disclosure completeness remain unverified.

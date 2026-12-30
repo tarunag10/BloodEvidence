@@ -1,0 +1,75 @@
+namespace bloodevidence
+
+@derive(std.Json)
+pub struct Event {
+    pub id: str
+    pub date: str
+    pub subject: str
+    pub claim: Claim
+}
+@derive(std.Json)
+pub struct ChronologyInput {
+    pub sources: Vec<Source>
+    pub events: Vec<Event>
+}
+@derive(std.Json)
+pub struct EventResult {
+    pub id: str
+    pub date: str
+    pub subject: str
+    pub verification: Verification
+    pub status: str
+}
+@derive(std.Json)
+pub struct ChronologyReport {
+    pub schema_version: u64
+    pub events: Vec<EventResult>
+    pub potential_date_conflicts: Vec<str>
+    pub unsupported_events: Vec<str>
+}
+pub fn chronology(input: ChronologyInput) -> ChronologyReport {
+    let events: Vec<EventResult> = []
+    let potential_date_conflicts: Vec<str> = []
+    let unsupported_events: Vec<str> = []
+    for event in input.events {
+        let verification = verify(event.claim, input.sources)
+        let count: u64 = 0
+        for other in input.events {
+            if other.id == event.id { count += 1 }
+        }
+        let date_ok = (try std.time.parse_date(event.date)).is_ok()
+        let status = if event.id.trim().is_empty() || count != 1 || event.subject.trim().is_empty() || !date_ok { "invalid_event" } else if verification.status != "exact_match" { "unsupported" } else { "quotation_located" }
+        if status != "quotation_located" { unsupported_events.push(event.id.clone()) }
+        events.push(EventResult { id: event.id.clone(), date: event.date.clone(), subject: event.subject.clone(), verification, status })
+    }
+    events.sort_by { a, b => a.date.cmp(b.date) }
+    for i in 0..events.len() {
+        for j in 0..i {
+            let a = events[i]
+            let b = events[j]
+            if a.status == "quotation_located" && b.status == "quotation_located" && a.subject == b.subject && a.date != b.date && !potential_date_conflicts.contains(a.subject) {
+                potential_date_conflicts.push(a.subject.clone())
+            }
+        }
+    }
+    ChronologyReport { schema_version: 1, events, potential_date_conflicts, unsupported_events }
+}
+pub fn run_advanced(text: str) -> str fails { std.json.Bad } {
+    let input = std.json.decode<ChronologyInput>(text)?
+    if input.sources.len() > 256 || input.events.len() > 256 {
+        return r#"{"schema_version":1,"error":"input_limit"}"#
+    }
+    std.json.encode(chronology(input))
+}
+test "chronology sorts and flags candidate conflicts" {
+    let source = Source { id: "s", revision: "v1", text: "signed" }
+    let claim = Claim { id: "c", source_id: "s", revision: "v1", quote: "signed" }
+    let r = chronology(ChronologyInput { sources: [source], events: [Event { id: "b", date: "2026-02-01", subject: "signature", claim: claim.clone() }, Event { id: "a", date: "2026-01-01", subject: "signature", claim }] })
+    assert r.events[0].id == "a"
+    assert r.potential_date_conflicts.contains("signature")
+}
+test "bad date and missing quote never supported" {
+    let claim = Claim { id: "c", source_id: "s", revision: "v1", quote: "signed" }
+    let r = chronology(ChronologyInput { sources: [], events: [Event { id: "a", date: "2025-02-29", subject: "signature", claim }] })
+    assert r.unsupported_events.contains("a")
+}
