@@ -1,0 +1,39 @@
+namespace bloodevidence
+
+fn source(text: str) -> Source { Source { id: "s", revision: "v1", text: text.clone() } }
+fn claim(quote: str) -> Claim { Claim { id: "c", source_id: "s", revision: "v1", quote: quote.clone() } }
+test "exact quote and byte span" {
+    let r = verify(claim("paid"), [source("£ paid.")])
+    assert r.status == "exact_match"
+    assert r.start_byte == .Some(3)
+    assert r.end_byte == .Some(7)
+}
+test "no invented match" {
+    let r = verify(claim("Paid"), [source("paid")])
+    assert r.status == "not_found"
+    assert r.start_byte.is_none()
+}
+test "ambiguous occurrence" {
+    let r = verify(claim("aba"), [source("ababa")])
+    assert r.status == "ambiguous_quote"
+    assert r.end_byte.is_none()
+}
+test "duplicate sources prevent verified status" {
+    let r = verify(claim("paid"), [source("paid"), source("not paid")])
+    assert r.status == "ambiguous_source"
+}
+test "empty quote invalid" {
+    assert verify(claim(" "), [source("abc")]).status == "empty_quote"
+}
+test "missing source revision" {
+    assert verify(claim("abc"), []).status == "missing_source"
+}
+test "unicode quotation can be located without splitting a code point" {
+    let r = verify(claim("£"), [source("£")])
+    assert r.status == "exact_match"
+    assert r.start_byte == .Some(0)
+    assert r.end_byte == .Some(2)
+}
+test "unicode quotation repeated" {
+    assert verify(claim("£"), [source("££")]).status == "ambiguous_quote"
+}

@@ -1,0 +1,46 @@
+namespace bloodevidence
+
+@derive(std.Json)
+pub struct Diagnostic {
+    pub code: str
+    pub subject: str
+    pub detail: str
+}
+
+@derive(std.Json)
+pub struct Source {
+    pub id: str
+    pub revision: str
+    pub text: str
+}
+
+@derive(std.Json)
+pub struct Claim {
+    pub id: str
+    pub source_id: str
+    pub revision: str
+    pub quote: str
+}
+
+@derive(std.Json)
+pub struct Input {
+    pub sources: Vec<Source>
+    pub claims: Vec<Claim>
+}
+
+@derive(std.Json)
+pub struct Verification {
+    pub claim_id: str
+    pub source_id: str
+    pub revision: str
+    pub status: str
+    pub start_byte: Option<u64>
+    pub end_byte: Option<u64>
+}
+
+@derive(std.Json)
+pub struct Report {
+    pub schema_version: u64
+    pub diagnostics: Vec<Diagnostic>
+    pub verifications: Vec<Verification>
+}

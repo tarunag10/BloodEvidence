@@ -1,0 +1,70 @@
+namespace bloodevidence
+
+pub fn verify(claim: Claim, sources: Vec<Source>) -> Verification {
+    let count: u64 = 0
+    let status = "missing_source"
+    let start_byte: Option<u64> = .None
+    let end_byte: Option<u64> = .None
+    for source in sources {
+        if source.id == claim.source_id && source.revision == claim.revision {
+            count += 1
+            if claim.quote.trim().is_empty() {
+                status = "empty_quote"
+            } else {
+                let pos = source.text.find(claim.quote) ?? source.text.len()
+                if pos == source.text.len() {
+                    status = "not_found"
+                } else {
+                    let again = std.bytes.find(source.text, pos + 1, source.text.len(), claim.quote)
+                    if again != source.text.len() {
+                        status = "ambiguous_quote"
+                    } else {
+                        status = "exact_match"
+                        start_byte = .Some(pos)
+                        end_byte = .Some(pos + claim.quote.len())
+                    }
+                }
+            }
+        }
+    }
+    if count > 1 {
+        status = "ambiguous_source"
+    }
+    if status != "exact_match" {
+        start_byte = .None
+        end_byte = .None
+    }
+    Verification { claim_id: claim.id.clone(), source_id: claim.source_id.clone(), revision: claim.revision.clone(), status, start_byte, end_byte }
+}
+pub fn analyze(input: Input) -> Report {
+    let diagnostics: Vec<Diagnostic> = []
+    let verifications: Vec<Verification> = []
+    if input.sources.len() > 256 || input.claims.len() > 256 {
+        diagnostics.push(Diagnostic { code: "input_limit", subject: "input", detail: "At most 256 records per collection are supported" })
+        return Report { schema_version: 1, diagnostics, verifications }
+    }
+    for i in 0..input.sources.len() {
+        let source = input.sources[i]
+        if source.id.trim().is_empty() || source.revision.trim().is_empty() {
+            diagnostics.push(Diagnostic { code: "invalid_source_identity", subject: source.id.clone(), detail: "Source ID and revision are required" })
+        }
+        for j in 0..i {
+            if source.id == input.sources[j].id && source.revision == input.sources[j].revision {
+                diagnostics.push(Diagnostic { code: "duplicate_source_revision", subject: source.id.clone(), detail: source.revision.clone() })
+            }
+        }
+    }
+    for i in 0..input.claims.len() {
+        let claim = input.claims[i]
+        let count: u64 = 0
+        for other in input.claims {
+            if other.id == claim.id { count += 1 }
+        }
+        if count != 1 || claim.id.trim().is_empty() || claim.source_id.trim().is_empty() || claim.revision.trim().is_empty() {
+            diagnostics.push(Diagnostic { code: "invalid_claim_identity", subject: claim.id.clone(), detail: "Claim ID must be unique; source and revision required" })
+        } else {
+            verifications.push(verify(claim, input.sources))
+        }
+    }
+    Report { schema_version: 1, diagnostics, verifications }
+}

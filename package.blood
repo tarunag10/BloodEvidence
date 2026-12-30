@@ -1,0 +1,6 @@
+Package {
+    name: "bloodevidence"
+    version: "0.1.0"
+    entry: "bloodevidence.main"
+    toolchain: "0.0.26"
+}

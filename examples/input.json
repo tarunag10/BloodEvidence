@@ -1,0 +1,23 @@
+{
+  "sources": [
+    {
+      "id": "letter-01",
+      "revision": "v1",
+      "text": "Payment was received on 4 March."
+    }
+  ],
+  "claims": [
+    {
+      "id": "claim-1",
+      "source_id": "letter-01",
+      "revision": "v1",
+      "quote": "Payment was received"
+    },
+    {
+      "id": "claim-2",
+      "source_id": "letter-01",
+      "revision": "v1",
+      "quote": "Payment was refused"
+    }
+  ]
+}
